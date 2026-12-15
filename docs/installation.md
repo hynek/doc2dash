@@ -16,7 +16,7 @@ The latest stable version can be always found on [PyPI](https://pypi.org/project
 If you have [*uv* installed](https://docs.astral.sh/uv/getting-started/installation/), running doc2dash is as simple as:
 
 ```console
-$ uvx run doc2dash --help
+$ uvx doc2dash --help
 ```
 
 *uv* will even install Python for you if necessary.
