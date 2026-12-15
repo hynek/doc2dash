@@ -24,14 +24,28 @@ classifiers = [
 dependencies = ["attrs>=23.2", "beautifulsoup4", "click>8", "rich"]
 
 [dependency-groups]
-tests = ["coverage[toml]", "pytest"]
+tests = ["pytest"]
+cov = [{ include-group = "tests" }, "coverage"]
 docs = [
   "zensical",
   "mkdocstrings-python",
   "markdown-callouts",
 ]
 typing = ["mypy", "types-urllib3"]
-dev = [{ include-group = "tests" }, { include-group = "typing" }, "nox>=2026.08.10"]
+lint = ["prek", "ruff"]
+nox = [
+  # First version with parallel support.
+  "nox>=2026.08.10",
+  "nox-uv",
+]
+# Rebuilds the Sphinx docs that the intersphinx tests parse.
+sample-docs = ["sphinx"]
+dev = [
+  { include-group = "cov" },
+  { include-group = "typing" },
+  { include-group = "lint" },
+  { include-group = "nox" },
+]
 
 
 [project.scripts]
@@ -44,6 +58,11 @@ GitHub = "https://github.com/hynek/doc2dash"
 Funding = "https://github.com/sponsors/hynek"
 Mastodon = "https://mastodon.social/@hynek"
 Twitter = "https://twitter.com/hynek"
+
+
+[tool.uv]
+# Dependency cooldown
+exclude-newer = "1 week"
 
 
 [tool.hatch.version]
@@ -102,6 +121,11 @@ ignore_errors = true
 [[tool.mypy.overrides]]
 module = "noxfile"
 disallow_untyped_decorators = false
+
+[[tool.mypy.overrides]]
+# nox-uv annotates **kwargs as dict[str, Any], which rejects allow_parallel.
+module = "nox_uv.*"
+follow_imports = "skip"
 
 
 [[tool.ty.overrides]]

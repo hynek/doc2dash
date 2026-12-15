@@ -8,13 +8,16 @@ Here are a few guidelines to get you started:
 
 - Try to limit each pull request to one change only.
 
-- To run the test suite, all you need is a recent [Nox](https://nox.thea.codes/).
-  If you use `pip install -e . --group dev`, it will be installed automatically.
+- We use a fully locked development environment based on [*uv*](https://docs.astral.sh/uv/) and a checked-in `uv.lock`.
+  [Install *uv*](https://docs.astral.sh/uv/getting-started/installation/) and run `uv run pytest` to run the tests immediately.
 
-- To run the test suite against all supported Python version, run `nox`.
+- If you want a traditional virtual environment, run `uv sync`.
+  It creates one named `.venv` with the Python version from `.python-version` and all development dependencies – including [Nox](https://nox.thea.codes/).
+
+- To run the test suite against all supported Python versions, run `uv run nox`.
   Our [CI](https://github.com/hynek/doc2dash/actions) runs it the same way.
 
-- To build the docs run `nox -e docs`, to start a local webserver with the docs run `nox -e docs -- serve`.
+- To build the docs run `uv run nox -e docs`, to start a local webserver with the docs run `uv run nox -e docs -- serve`.
 
 - Make sure your changes pass our CI.
   You won't get any feedback until it's green unless you ask for it.
@@ -31,10 +34,8 @@ Here are a few guidelines to get you started:
 
 - Obey [PEP 8](https://peps.python.org/pep-0008/) and [PEP 257](https://peps.python.org/pep-0257/).
 
-- To install a development version of *doc2dash* use `pip install -Ue . --group dev`.
-  We recommend using the Python version from `.python-version-default`.
-
-- We also recommend to install [_pre-commit_](https://pre-commit.com) and running `pre-commit install` to prevent unnecessary CI breakage.
+- We also recommend running `uv run prek install` to prevent unnecessary CI breakage.
+  [*prek*](https://prek.j178.dev/) is part of the development environment and runs our [_pre-commit_](https://pre-commit.com) hooks.
 
 Please note that this project is released with a [Contributor Code of Conduct](https://github.com/hynek/doc2dash/blob/main/.github/CODE_OF_CONDUCT.md).
 By participating in this project you agree to abide by its terms.

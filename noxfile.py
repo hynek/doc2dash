@@ -4,32 +4,23 @@
 
 from __future__ import annotations
 
-import re
 import shutil
 import tomllib
 
 from pathlib import Path
 
 import nox
+import nox_uv
 
 
-DEFAULT_PYTHON = Path(".python-version-default").read_text().strip()
-
-nox.options.sessions = ["pre_commit", "tests", "docs", "mypy"]
+nox.options.sessions = ["ruff", "pre_commit", "tests", "docs", "mypy"]
 nox.options.reuse_existing_virtualenvs = True
 nox.options.error_on_external_run = True
 
 # First version with parallel support.
 nox.needs_version = ">=2026.08.10"
-nox.options.default_venv_backend = "uv|virtualenv"
+nox.options.default_venv_backend = "uv"
 
-
-MATCH_PYTHON = re.compile(r"\s+python\: \"(\d\.\d\d)\"").match
-# Avoid dependency on a YAML lib using a questionable hack.
-for line in Path(".readthedocs.yaml").read_text().splitlines():
-    if m := MATCH_PYTHON(line):
-        DOCS_PYTHON = m.group(1)
-        break
 
 pyp = tomllib.loads(Path("pyproject.toml").read_text())
 ALL_SUPPORTED = [
@@ -39,16 +30,34 @@ ALL_SUPPORTED = [
 ]
 
 
-@nox.session(allow_parallel=True)
-def pre_commit(session: nox.Session) -> None:
-    session.install("prek")
+def _install_pkg(session: nox.Session) -> None:
+    """
+    Install doc2dash on top of the locked dependencies installed by nox-uv.
 
+    Always reinstall it, so reused virtualenvs never test a stale build.
+    """
+    session.install("--no-deps", "--reinstall-package=doc2dash", ".")
+
+
+@nox_uv.session(tags=["lint"], allow_parallel=True, uv_only_groups=["lint"])
+def ruff(session: nox.Session) -> None:
+    session.run("ruff", "check", "--fix", "--exit-non-zero-on-fix", ".")
+    session.run("ruff", "format", "--exit-non-zero-on-format", ".")
+
+
+@nox_uv.session(tags=["lint"], allow_parallel=True, uv_only_groups=["lint"])
+def pre_commit(session: nox.Session) -> None:
     session.run("prek", "run", "--all-files")
 
 
-@nox.session(python=["pypy3.11", *ALL_SUPPORTED], allow_parallel=True)
+@nox_uv.session(
+    python=["pypy3.11", *ALL_SUPPORTED],
+    allow_parallel=True,
+    uv_groups=["cov"],
+    uv_no_install_project=True,
+)
 def tests(session: nox.Session) -> None:
-    session.install(".", "--group", "tests")
+    _install_pkg(session)
 
     # Ensure that rich doesn't add format sequences.
     env = {"TERM": "dumb"}
@@ -57,24 +66,23 @@ def tests(session: nox.Session) -> None:
     session.run("coverage", "run", "-m", "doc2dash", "--version")
 
 
-@nox.session(requires=["tests"])
+@nox_uv.session(requires=["tests"], uv_only_groups=["cov"])
 def coverage_report(session: nox.Session) -> None:
-    session.install("coverage[toml]")
-
     session.run("coverage", "combine")
     session.run("coverage", "report")
 
 
-@nox.session(python=DEFAULT_PYTHON, allow_parallel=True)
+@nox_uv.session(
+    allow_parallel=True,
+    uv_groups=["typing", "nox"],
+    uv_no_install_project=True,
+)
 def mypy(session: nox.Session) -> None:
-    session.install(".", "--group", "typing", "nox")
-
     session.run("mypy", "src", "noxfile.py")
 
 
-@nox.session
+@nox_uv.session(uv_only_groups=["sample-docs"])
 def rebuild_sample_docs(session: nox.Session) -> None:
-    session.install(".", "sphinx")
     session.chdir(
         Path("tests") / "parsers" / "intersphinx" / "example-sphinx-docs"
     )
@@ -93,28 +101,10 @@ def rebuild_sample_docs(session: nox.Session) -> None:
     (html / "searchindex.js").unlink()
 
 
-@nox.session(python=DOCS_PYTHON, allow_parallel=True)
+# The macros plugin imports doc2dash, so the project must be installed.
+@nox_uv.session(allow_parallel=True, uv_groups=["docs"])
 def docs(session: nox.Session) -> None:
-    # Needs to be separate when using hashes.
-    session.install("-r", "requirements/docs.txt")
-    session.install("-e", ".")
-
     if session.posargs:
         session.run("zensical", *session.posargs)
     else:
         session.run("zensical", "build", "--clean", "--strict")
-
-
-@nox.session(python=DOCS_PYTHON)
-def pin_docs(session: nox.Session) -> None:
-    session.install("uv")
-
-    session.run(
-        "uv", "pip", "compile",
-        "--upgrade",
-        "--group", "docs",
-        "--index-url", "https://pypi.org/simple",
-        "--generate-hashes",
-        "--output-file", "requirements/docs.txt",
-        "pyproject.toml",
-    )  # fmt: skip
