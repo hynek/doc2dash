@@ -95,6 +95,26 @@ show_source = false
 heading_level = 2
 
 
+[project.plugins.llmstxt]
+full_output = "llms-full.txt"
+
+[project.plugins.llmstxt.sections]
+"Getting Started" = [
+    "index.md",
+    "quickstart.md",
+    "installation.md",
+    "formats.md",
+]
+"Usage" = [
+    "cli.md",
+    "how-to.md",
+    "extending.md",
+]
+"Meta" = [
+    "credits.md",
+]
+
+
 # ----------------------------------------------------------------------------
 # Markdown extensions.
 #
