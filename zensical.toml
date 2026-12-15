@@ -95,6 +95,13 @@ show_source = false
 heading_level = 2
 
 
+[project.plugins.macros]
+modules = ["doc2dash._docs_macros"]
+render_by_default = false
+force_render_paths = "cli.md"
+on_error_fail = true
+
+
 [project.plugins.llmstxt]
 full_output = "llms-full.txt"
 
@@ -122,7 +129,6 @@ full_output = "llms-full.txt"
 # not merge), so we mirror Zensical's DEFAULT_MARKDOWN_EXTENSIONS here and add:
 #
 #   - smarty         -- typographic ("smart") quotes, dashes, and ellipses
-#   - mkdocs-click   -- renders the Click CLI reference in cli.md
 #   - github-callouts -- turns GitHub-style "> [!NOTE]" blocks into admonitions
 #   - pymdownx.snippets -- includes sections of README.md into the docs
 #
@@ -139,7 +145,6 @@ full_output = "llms-full.txt"
 [project.markdown_extensions.toc]
 permalink = true
 
-[project.markdown_extensions."mkdocs-click"]
 [project.markdown_extensions."github-callouts"]
 
 [project.markdown_extensions.pymdownx.arithmatex]

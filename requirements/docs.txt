@@ -14,7 +14,6 @@ click==8.5.1 \
     # via
     #   doc2dash (pyproject.toml)
     #   mkdocs
-    #   mkdocs-click
     #   zensical
 ghp-import==2.1.0 \
     --hash=sha256:8337dd7b50877f163d4c0289bc1f1c7f127550241988d568c1db512c4324a619 \
@@ -38,7 +37,6 @@ markdown==3.11.4 \
     #   markdown-callouts
     #   mkdocs
     #   mkdocs-autorefs
-    #   mkdocs-click
     #   mkdocstrings
     #   pymdown-extensions
     #   zensical
@@ -229,10 +227,6 @@ mkdocs-autorefs==1.4.5 \
     # via
     #   mkdocstrings
     #   mkdocstrings-python
-mkdocs-click==0.9.0 \
-    --hash=sha256:5208e828f4f68f63c847c1ef7be48edee9964090390afc8f5b3d4cbe5ea9bbed \
-    --hash=sha256:6050917628d4740517541422b607404d044117bc31b770c4f9e9e1939a50c908
-    # via doc2dash (pyproject.toml:docs)
 mkdocs-get-deps==0.2.2 \
     --hash=sha256:8ee8d5f316cdbbb2834bc1df6e69c08fe769a83e040060de26d3c19fad3599a1 \
     --hash=sha256:e7878cbeac04860b8b5e0ca31d3abad3df9411a75a32cde82f8e44b6c16ff650

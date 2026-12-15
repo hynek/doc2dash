@@ -28,7 +28,6 @@ tests = ["coverage[toml]", "pytest"]
 docs = [
   "zensical",
   "mkdocstrings-python",
-  "mkdocs-click",
   "markdown-callouts",
 ]
 typing = ["mypy", "types-urllib3"]

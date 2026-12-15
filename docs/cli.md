@@ -12,11 +12,8 @@ Basic usage is as simple as:
 *doc2dash* respects [`NO_COLOR`](https://no-color.org).
 
 
-::: mkdocs-click
-    :module: doc2dash.__main__
-    :command: main
-    :prog_name: doc2dash
-    :style: table
-    :depth: 1
+## doc2dash
+
+{{ cli_reference() }}
 
 Refer to our [how-to](how-to.md) and the official [*Docset Generation Guide*](https://kapeli.com/docsets) to learn what those options are good for.
