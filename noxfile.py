@@ -51,7 +51,7 @@ def pre_commit(session: nox.Session) -> None:
 
 
 @nox_uv.session(
-    python=["pypy3.11", *ALL_SUPPORTED],
+    python=["pypy3.12", *ALL_SUPPORTED],
     allow_parallel=True,
     uv_groups=["cov"],
     uv_no_install_project=True,

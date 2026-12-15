@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- Python 3.10 support.
+- Python 3.10 and 3.11 support.
 
 - Since pyOxidizer [is not maintained anymore](https://gregoryszorc.com/blog/2024/03/17/my-shifting-open-source-priorities/), *doc2dash* will not ship binaries anymore.
   We will keep maintaining our [Homebrew tap](https://github.com/hynek/homebrew-tap) and recommend [*uv*](https://docs.astral.sh/uv/) for ad-hoc runs -- Python packaging is good now!
