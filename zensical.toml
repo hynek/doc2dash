@@ -10,7 +10,7 @@ repo_url = "https://github.com/hynek/doc2dash"
 repo_name = "hynek/doc2dash"
 edit_uri = "edit/main/docs/"
 
-# Custom fonts (Inter + Berkeley Mono).
+# Custom fonts.
 extra_css = ["stylesheets/extra.css"]
 
 nav = [
