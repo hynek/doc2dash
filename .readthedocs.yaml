@@ -4,7 +4,9 @@ version: 2
 build:
   os: ubuntu-lts-latest
   tools:
-    python: "3.14"
+    # Mandatory field. We allow uv to install Python to avoid manual
+    # duplication, but latest is usually the correct version.
+    python: latest
   jobs:
     create_environment:
       # Need the tags to calculate the version.
@@ -14,15 +16,11 @@ build:
       - asdf install uv latest
       - asdf global uv latest
 
-      - uv venv
-      - uv pip install -r requirements/docs.txt
-      - uv pip install .
-
     build:
       html:
         # Set canonical URL for the version that's being built.
         - sed -i "s|https://doc2dash.hynek.me/|$READTHEDOCS_CANONICAL_URL|g" zensical.toml
-        - .venv/bin/zensical build
+        - uv run --locked --only-group nox nox -e docs -- build
         # Zensical builds into site/; hand it to Read the Docs.
         # https://docs.readthedocs.com/platform/latest/intro/zensical.html
         - mkdir -p $READTHEDOCS_OUTPUT/html/
